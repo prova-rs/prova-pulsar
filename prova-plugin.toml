@@ -1,8 +1,0 @@
-[plugin]
-name        = "pulsar"
-entry       = "pulsar.lua"
-description = "Apache Pulsar streams — docker-exec over pulsar-client, zero native code"
-license     = "MIT"
-
-[requires]
-prova = ">=0.2, <0.3"

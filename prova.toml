@@ -13,5 +13,5 @@ prova = ">= 0.16"
 # Resolve THIS package from its own directory, so the self-tests can `require("pulsar")` exactly as
 # a consumer would. A CONSUMER instead pins it by source — a released tag:
 #   pulsar = { git = "https://github.com/prova-rs/prova-pulsar", tag = "v1" }
-[packages]
+[dependencies]
 pulsar = { path = "." }

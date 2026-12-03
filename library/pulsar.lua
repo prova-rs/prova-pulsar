@@ -27,10 +27,12 @@ function Client:produce(topic, message) end
 
 --- Options for `Client:consume`.
 ---@class pulsar.ConsumeOpts
----@field max? integer  # messages to read (default 1)
+---@field max? integer      # messages to read (default 1)
+---@field timeout? integer  # seconds to wait for them before raising (default 30)
 
 --- Consume up to `opts.max` (default 1) messages from `topic`, reading from the Earliest offset on a
 --- fresh subscription each call (independent of prior consumes). Returns the payloads in order.
+--- Raises after `opts.timeout` seconds (default 30) when fewer than `opts.max` messages arrive.
 ---@param topic string
 ---@param opts? pulsar.ConsumeOpts
 ---@return string[]

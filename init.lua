@@ -1,4 +1,4 @@
--- prova-pulsar — an Apache Pulsar plugin via docker-exec over `bin/pulsar-client` (zero native code).
+-- prova-pulsar — an Apache Pulsar package via docker-exec over `bin/pulsar-client` (zero native code).
 -- Provisions a Pulsar standalone container (heavy, slow to boot) and drives it with the CLI in the
 -- image, through Prova's prova.containerized + container:run SDK.
 --
@@ -28,11 +28,25 @@ local function make_client(container)
 
   -- Consume up to `max` (default 1) messages from the earliest offset. Returns the payloads. Parses
   -- pulsar-client's output, whose message lines look like `... content:<payload>`.
+  --
+  -- `pulsar-client consume -n N` waits until N messages arrive, so a topic holding fewer would block
+  -- forever. `timeout` bounds the wait at `opts.timeout` seconds (default 30): past it, the consume
+  -- raises an error naming the topic, how many it waited for, and the bound.
   function client:consume(topic, opts)
     opts = opts or {}
     sub_seq = sub_seq + 1
-    local out = pc("consume", topic, "-s", "prova-sub-" .. sub_seq,
-      "-n", tostring(opts.max or 1), "-p", "Earliest")
+    local max = opts.max or 1
+    local secs = opts.timeout or 30
+    local ok, out = pcall(container.run, container, {
+      "timeout", tostring(secs), "bin/pulsar-client", "consume", topic, "-s", "prova-sub-" .. sub_seq,
+      "-n", tostring(max), "-p", "Earliest",
+    })
+    if not ok then
+      if tostring(out):match("exited 124") or tostring(out):match("exited 143") then
+        error(string.format("pulsar: consume of %d message(s) from %s timed out after %ds", max, topic, secs), 2)
+      end
+      error(out, 0)
+    end
     local msgs = {}
     for line in out:gmatch("[^\n]+") do
       local content = line:match("content:(.*)")
